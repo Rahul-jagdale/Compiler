@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeX — Online Code Playground</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/editor/editor.main.min.css">
+</head>
+<body>
+    <div class="top-accent-bar" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="topbar-left">
+                <a href="#" class="brand" aria-label="CodeX Home">
+                    <span class="brand-badge">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="16 18 22 12 16 6"></polyline>
+                            <polyline points="8 6 2 12 8 18"></polyline>
+                        </svg>
+                    </span>
+                    <span class="brand-name">CodeX</span>
+                </a>
+
+                <div class="divider" aria-hidden="true"></div>
+
+                <div class="lang-picker-wrap">
+                    <span id="langColorDot" class="lang-color-dot" aria-hidden="true"></span>
+                    <label for="languageSelect" class="sr-only">Programming Language</label>
+                    <select id="languageSelect" class="lang-select">
+                        <option value="python">Python 3</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="typescript">TypeScript</option>
+                        <option value="java">Java 17</option>
+                        <option value="cpp">C++ (GCC)</option>
+                        <option value="c">C (GCC)</option>
+                        <option value="go">Go</option>
+                        <option value="rust">Rust</option>
+                        <option value="php">PHP</option>
+                        <option value="ruby">Ruby</option>
+                    </select>
+                </div>
+
+                <div class="quick-langs" id="quickLangs" aria-label="Quick language switch">
+                    <button type="button" class="lang-chip active" data-lang="python">PY</button>
+                    <button type="button" class="lang-chip" data-lang="javascript">JS</button>
+                    <button type="button" class="lang-chip" data-lang="typescript">TS</button>
+                    <button type="button" class="lang-chip" data-lang="cpp">C++</button>
+                    <button type="button" class="lang-chip" data-lang="java">Java</button>
+                    <button type="button" class="lang-chip" data-lang="go">Go</button>
+                    <button type="button" class="lang-chip" data-lang="rust">Rust</button>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <div id="statusBadge" class="status-badge" data-state="idle">
+                    <span class="status-dot"></span>
+                    <span id="statusText">Ready</span>
+                </div>
+
+                <button id="themeToggle" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+                    <svg id="themeIconSun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                    <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+
+                <button id="clearBtn" class="btn btn-secondary" type="button" title="Reset code to template">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                        <path d="M3 3v5h5"></path>
+                    </svg>
+                    <span>Reset</span>
+                </button>
+
+                <button id="runBtn" class="btn btn-run" type="button" title="Run code (Ctrl+Enter)">
+                    <svg class="run-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                    </svg>
+                    <span class="btn-spinner hidden" aria-hidden="true"></span>
+                    <span id="runBtnLabel">Run</span>
+                    <kbd class="kbd-hint">Ctrl+↵</kbd>
+                </button>
+            </div>
+        </header>
+
+        <!-- Mobile view switcher -->
+        <div class="mobile-tabs" role="tablist" aria-label="Workspace panels">
+            <button id="tabEditor" class="mobile-tab active" role="tab" aria-selected="true" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                Editor
+            </button>
+            <button id="tabOutput" class="mobile-tab" role="tab" aria-selected="false" type="button">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="4 17 10 11 4 5"></polyline>
+                    <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+                Output
+                <span id="outputUnreadDot" class="tab-dot hidden"></span>
+            </button>
+        </div>
+
+        <main class="workspace" id="workspace">
+            <section class="pane editor-pane active-pane" id="editorPane" aria-label="Code Editor">
+                <div class="pane-header">
+                    <div class="file-tab">
+                        <span class="file-badge" id="fileBadge">PY</span>
+                        <span id="fileNameLabel">main.py</span>
+                    </div>
+                    <div class="pane-actions">
+                        <div class="font-controls" role="group" aria-label="Editor font size">
+                            <button id="fontDecBtn" class="pane-icon-btn" type="button" title="Decrease font size">A-</button>
+                            <button id="fontIncBtn" class="pane-icon-btn" type="button" title="Increase font size">A+</button>
+                        </div>
+                        <button id="wrapToggleBtn" class="pane-btn" type="button" title="Toggle word wrap" aria-pressed="false">Wrap</button>
+                        <button id="downloadBtn" class="pane-btn" type="button" title="Download source file">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span class="hide-sm">Save</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="monacoEditor" class="monaco-host"></div>
+            </section>
+
+            <div id="splitHandle" class="split-handle" role="separator" aria-orientation="vertical" aria-label="Resize panels"></div>
+
+            <section class="pane output-pane" id="outputPane" aria-label="Program Output">
+                <div class="pane-header">
+                    <div class="pane-title">
+                        <span class="console-icon" aria-hidden="true">&gt;_</span>
+                        <span>Console</span>
+                        <span id="exitBadge" class="exit-badge hidden"></span>
+                        <span id="execTime" class="exec-time hidden"></span>
+                    </div>
+                    <div class="pane-actions">
+                        <button id="clearOutputBtn" class="pane-btn" type="button" title="Clear output">Clear</button>
+                        <button id="copyOutput" class="pane-btn" type="button" title="Copy output">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span id="copyLabel">Copy</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="output" class="output-body">
+                    <div class="output-empty">
+                        <div class="empty-terminal-card">
+                            <div class="empty-dots" aria-hidden="true">
+                                <span class="dot-red"></span>
+                                <span class="dot-amber"></span>
+                                <span class="dot-green"></span>
+                            </div>
+                            <p class="empty-prompt"><span class="prompt-symbol">$</span> Ready to execute</p>
+                            <p class="empty-sub">Press <kbd>Ctrl + Enter</kbd> or click <strong>Run</strong> to see output here.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="statusbar" aria-label="Editor status">
+            <div class="statusbar-left">
+                <span class="status-item" id="cursorPos">Ln 1, Col 1</span>
+                <span class="status-sep">·</span>
+                <span class="status-item" id="engineLabel">Codapi Sandbox</span>
+                <span class="status-sep hide-sm">·</span>
+                <span class="status-item hide-sm" id="savedStateLabel">Auto-saved</span>
+            </div>
+            <div class="statusbar-right">
+                <span class="status-item hide-sm">UTF-8</span>
+                <span class="status-sep hide-sm">·</span>
+                <span class="status-item">Ctrl + Enter to Run</span>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
